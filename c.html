@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Calculator Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(90deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 6px 20px rgba(106, 17, 203, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            color: #ffdd40;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .app-title h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .app-title p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .app-version {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Navigation Styles */
+        nav {
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+            white-space: nowrap;
+            position: sticky;
+            top: 84px;
+            z-index: 99;
+        }
+
+        .nav-container {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-btn {
+            padding: 16px 22px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn:hover {
+            background-color: #f8f9ff;
+            color: #6a11cb;
+        }
+
+        .nav-btn.active {
+            color: #2575fc;
+            border-bottom: 3px solid #2575fc;
+            background: linear-gradient(to bottom, #f8f9ff, #ffffff);
+        }
+
+        .nav-btn.active:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #6a11cb;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 2px solid rgba(106, 17, 203, 0.1);
+        }
+
+        .page-header h2 {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header h2 i {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 1.05rem;
+            max-width: 700px;
+        }
+
+        /* Calculator Container */
+        .calculator-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+        }
+
+        @media (min-width: 992px) {
+            .calculator-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .input-section, .results-section {
+            background-color: white;
+            border-radius: 16px;
+            padding: 2.2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(106, 17, 203, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-section:hover, .results-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.05rem;
+        }
+
+        .input-group label i {
+            color: #6a11cb;
+            width: 20px;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 15px 18px;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            transition: all 0.3s;
+            background-color: #fafbfe;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #6a11cb;
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(106, 17, 203, 0.1);
+        }
+
+        .slider-container {
+            margin-top: 12px;
+        }
+
+        .slider-value {
+            text-align: center;
+            font-weight: 700;
+            color: #2575fc;
+            margin-top: 8px;
+            font-size: 1.1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, #e1e5eb, #c6d0e6);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            cursor: pointer;
+            border: 4px solid white;
+            box-shadow: 0 3px 10px rgba(106, 17, 203, 0.4);
+            transition: transform 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            color: white;
+            box-shadow: 0 5px 15px rgba(106, 17, 203, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(45deg, #f1f2f6, #dfe4ea);
+            color: #444;
+            border: 2px solid #e1e5eb;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(45deg, #dfe4ea, #ced6e0);
+            transform: translateY(-2px);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            border-radius: 12px;
+            padding: 1.8rem;
+            margin-bottom: 1.8rem;
+            border-left: 5px solid #2575fc;
+            transition: transform 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateX(5px);
+        }
+
+        .result-title {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .result-value .currency-symbol {
+            color: #6a11cb;
+            margin-right: 5px;
+        }
+
+        .result-note {
+            font-size: 0.95rem;
+            color: #7f8c8d;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .chart-container {
+            flex: 1;
+            min-height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            border-radius: 12px;
+            margin-top: auto;
+            padding: 1.5rem;
+            border: 2px dashed rgba(106, 17, 203, 0.15);
+        }
+
+        .chart-placeholder {
+            text-align: center;
+            color: #6a11cb;
+            padding: 20px;
+        }
+
+        .chart-placeholder i {
+            font-size: 3.5rem;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(45deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chart-placeholder p {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .chart-placeholder small {
+            color: #7f8c8d;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(90deg, #2c3e50, #4a6491);
+            color: white;
+            text-align: center;
+            padding: 1.8rem;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-content p {
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+
+        .app-info {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .nav-container {
+                justify-content: flex-start;
+            }
+            
+            .nav-btn {
+                padding: 14px 18px;
+                font-size: 0.95rem;
+            }
+            
+            .nav-btn span {
+                display: none;
+            }
+            
+            .nav-btn i {
+                font-size: 1.2rem;
+            }
+            
+            main {
+                padding: 1.8rem 1.2rem;
+            }
+            
+            .input-section, .results-section {
+                padding: 1.8rem;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .result-value {
+                font-size: 1.8rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .input-section, .results-section {
+                padding: 1.5rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .result-card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            header, nav, footer, .button-group {
+                display: none !important;
+            }
+            
+            .page {
+                display: block !important;
+            }
+            
+            .calculator-container {
+                grid-template-columns: 1fr !important;
+            }
+            
+            .input-section, .results-section {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+
+        /* New Debt Payoff Calculator Styles */
+        .debt-strategy {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1.8rem;
+        }
+
+        .strategy-btn {
+            flex: 1;
+            padding: 15px;
+            background-color: #f8f9ff;
+            border: 2px solid #e1e5eb;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .strategy-btn:hover {
+            background-color: #f0f2ff;
+            border-color: #c6d0e6;
+        }
+
+        .strategy-btn.active {
+            background: linear-gradient(45deg, #6a11cb15, #2575fc15);
+            border-color: #6a11cb;
+            color: #6a11cb;
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.1);
+        }
+
+        .payoff-timeline {
+            background: linear-gradient(135deg, #f8f9ff, #f0f2ff);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 2px solid rgba(106, 17, 203, 0.1);
+        }
+
+        .timeline-header {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timeline-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(106, 17, 203, 0.2);
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .year {
+            font-weight: 700;
+            color: #6a11cb;
+        }
+
+        .balance {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        /* Vibrant enhancements */
+        .highlight {
+            color: #6a11cb;
+            font-weight: 700;
+        }
+
+        .vibrant-badge {
+            display: inline-block;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        .input-group.with-icon {
+            position: relative;
+        }
+
+        .input-group.with-icon i:last-child {
+            position: absolute;
+            right: 18px;
+            top: 45px;
+            color: #6a11cb;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <i class="fas fa-calculator logo"></i>
+            <div class="app-title">
+                <h1>Financial Calculator Pro</h1>
+                <p>Smart financial planning for everyone</p>
+            </div>
+        </div>
+        <div class="app-version">
+            <i class="fas fa-bolt"></i>
+            <span>v2.0</span>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="nav-container">
+            <button class="nav-btn active" data-page="loan">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Loan Calculator</span>
+            </button>
+            <button class="nav-btn" data-page="savings">
+                <i class="fas fa-piggy-bank"></i>
+                <span>Savings Calculator</span>
+            </button>
+            <button class="nav-btn" data-page="mortgage">
+                <i class="fas fa-home"></i>
+                <span>Mortgage Calculator</span>
+            </button>
+            <button class="nav-btn" data-page="investment">
+                <i class="fas fa-chart-line"></i>
+                <span>Investment Calculator</span>
+            </button>
+            <button class="nav-btn" data-page="retirement">
+                <i class="fas fa-umbrella-beach"></i>
+                <span>Retirement Planner</span>
+            </button>
+            <button class="nav-btn" data-page="debt">
+                <i class="fas fa-credit-card"></i>
+                <span>Debt Payoff Calculator</span>
+            </button>
+        </div>
+    </nav>
+    
+    <main>
+        <!-- Loan Calculator Page -->
+        <section id="loan" class="page active">
+            <div class="page-header">
+                <h2><i class="fas fa-hand-holding-usd"></i> Loan Calculator</h2>
+                <p>Calculate your monthly loan payments, total interest, and payment schedule. Make informed borrowing decisions.</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group">
+                        <label for="loanAmount"><i class="fas fa-dollar-sign"></i> Loan Amount</label>
+                        <input type="number" id="loanAmount" min="100" max="1000000" step="100" value="10000">
+                        <div class="slider-container">
+                            <input type="range" id="loanAmountSlider" min="100" max="1000000" step="100" value="10000">
+                            <div class="slider-value">$<span id="loanAmountValue">10,000</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="interestRate"><i class="fas fa-percentage"></i> Annual Interest Rate</label>
+                        <input type="number" id="interestRate" min="0.1" max="30" step="0.1" value="5.5">
+                        <div class="slider-container">
+                            <input type="range" id="interestRateSlider" min="0.1" max="30" step="0.1" value="5.5">
+                            <div class="slider-value"><span id="interestRateValue">5.5</span>%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="loanTerm"><i class="fas fa-calendar-alt"></i> Loan Term (Years)</label>
+                        <input type="number" id="loanTerm" min="1" max="30" step="1" value="5">
+                        <div class="slider-container">
+                            <input type="range" id="loanTermSlider" min="1" max="30" step="1" value="5">
+                            <div class="slider-value"><span id="loanTermValue">5</span> years</div>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateLoan">
+                            <i class="fas fa-calculator"></i> Calculate
+                        </button>
+                        <button class="btn btn-secondary" id="resetLoan">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-calendar-check"></i> Monthly Payment</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="monthlyPayment">191.01</span></div>
+                        <div class="result-note">Amount to pay each month</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-money-bill-wave"></i> Total Interest</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalInterest">1,460.61</span></div>
+                        <div class="result-note">Interest paid over the loan term</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-file-invoice-dollar"></i> Total Payment</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalPayment">11,460.61</span></div>
+                        <div class="result-note">Principal + interest over the loan term</div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-placeholder" id="loanChart">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>Loan Breakdown Visualization</p>
+                            <small>Principal vs. Interest</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Savings Calculator Page -->
+        <section id="savings" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-piggy-bank"></i> Savings Calculator</h2>
+                <p>Calculate how your savings will grow over time with compound interest. Watch your money work for you!</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group with-icon">
+                        <label for="initialSavings"><i class="fas fa-dollar-sign"></i> Initial Savings</label>
+                        <input type="number" id="initialSavings" min="0" max="1000000" step="100" value="5000">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="monthlyDeposit"><i class="fas fa-calendar-plus"></i> Monthly Deposit</label>
+                        <input type="number" id="monthlyDeposit" min="0" max="10000" step="10" value="200">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="savingsInterest"><i class="fas fa-percentage"></i> Annual Interest Rate</label>
+                        <input type="number" id="savingsInterest" min="0.1" max="20" step="0.1" value="3.5">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="savingsYears"><i class="fas fa-calendar-alt"></i> Time Period (Years)</label>
+                        <input type="number" id="savingsYears" min="1" max="50" step="1" value="10">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateSavings">
+                            <i class="fas fa-calculator"></i> Calculate Growth
+                        </button>
+                        <button class="btn btn-secondary" id="resetSavings">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-piggy-bank"></i> Final Balance</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="finalBalance">35,724</span></div>
+                        <div class="result-note">Total savings after selected period</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-hand-holding-usd"></i> Total Deposits</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalDeposits">29,000</span></div>
+                        <div class="result-note">Money you contributed</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-coins"></i> Interest Earned</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="interestEarned">6,724</span></div>
+                        <div class="result-note">Interest earned over time</div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-line"></i>
+                            <p>Savings Growth Projection</p>
+                            <small>Visualizing your financial growth</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Mortgage Calculator Page -->
+        <section id="mortgage" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-home"></i> Mortgage Calculator</h2>
+                <p>Calculate your monthly mortgage payment and amortization schedule. Plan your dream home purchase.</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group with-icon">
+                        <label for="homePrice"><i class="fas fa-dollar-sign"></i> Home Price</label>
+                        <input type="number" id="homePrice" min="50000" max="5000000" step="1000" value="300000">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="downPayment"><i class="fas fa-hand-holding-usd"></i> Down Payment</label>
+                        <input type="number" id="downPayment" min="0" max="500000" step="1000" value="60000">
+                        <div class="slider-container">
+                            <input type="range" id="downPaymentSlider" min="0" max="500000" step="1000" value="60000">
+                            <div class="slider-value">$<span id="downPaymentValue">60,000</span> (<span id="downPaymentPercent">20</span>%)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="mortgageRate"><i class="fas fa-percentage"></i> Interest Rate</label>
+                        <input type="number" id="mortgageRate" min="1" max="15" step="0.1" value="4.5">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="mortgageTerm"><i class="fas fa-calendar-alt"></i> Loan Term</label>
+                        <select id="mortgageTerm">
+                            <option value="15">15 years</option>
+                            <option value="20">20 years</option>
+                            <option value="30" selected>30 years</option>
+                        </select>
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateMortgage">
+                            <i class="fas fa-calculator"></i> Calculate
+                        </button>
+                        <button class="btn btn-secondary" id="resetMortgage">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-calendar-check"></i> Monthly Payment</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="mortgagePayment">1,216</span></div>
+                        <div class="result-note">Principal & interest payment</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-money-bill-wave"></i> Total Interest Paid</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="mortgageInterest">197,778</span></div>
+                        <div class="result-note">Interest over loan term</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-file-invoice-dollar"></i> Total Cost</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalMortgageCost">437,778</span></div>
+                        <div class="result-note">Home price + interest</div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-bar"></i>
+                            <p>Amortization Schedule</p>
+                            <small>Payment breakdown over time</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Investment Calculator Page -->
+        <section id="investment" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-chart-line"></i> Investment Calculator</h2>
+                <p>Calculate the future value of your investments with compound growth. Maximize your financial potential.</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group with-icon">
+                        <label for="initialInvestment"><i class="fas fa-dollar-sign"></i> Initial Investment</label>
+                        <input type="number" id="initialInvestment" min="0" max="1000000" step="1000" value="10000">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="monthlyInvestment"><i class="fas fa-calendar-plus"></i> Monthly Contribution</label>
+                        <input type="number" id="monthlyInvestment" min="0" max="10000" step="100" value="500">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="investmentRate"><i class="fas fa-percentage"></i> Expected Annual Return</label>
+                        <input type="number" id="investmentRate" min="1" max="30" step="0.5" value="8">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="investmentYears"><i class="fas fa-calendar-alt"></i> Investment Period (Years)</label>
+                        <input type="number" id="investmentYears" min="1" max="50" step="1" value="20">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateInvestment">
+                            <i class="fas fa-calculator"></i> Calculate Growth
+                        </button>
+                        <button class="btn btn-secondary" id="resetInvestment">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-chart-line"></i> Future Value</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="futureValue">308,834</span></div>
+                        <div class="result-note">Value of investment after selected period</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-hand-holding-usd"></i> Total Contributions</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalContributions">130,000</span></div>
+                        <div class="result-note">Money you invested</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-coins"></i> Total Interest</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="totalInvestmentInterest">178,834</span></div>
+                        <div class="result-note">Interest/growth earned</div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-area"></i>
+                            <p>Investment Growth Projection</p>
+                            <small>Visualizing compound growth</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Retirement Planner Page -->
+        <section id="retirement" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-umbrella-beach"></i> Retirement Planner</h2>
+                <p>Plan for your retirement by calculating how much you need to save. Secure your financial future.</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group with-icon">
+                        <label for="currentAge"><i class="fas fa-user-clock"></i> Current Age</label>
+                        <input type="number" id="currentAge" min="18" max="70" step="1" value="35">
+                        <i class="fas fa-birthday-cake"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="retirementAge"><i class="fas fa-user-check"></i> Retirement Age</label>
+                        <input type="number" id="retirementAge" min="55" max="85" step="1" value="65">
+                        <i class="fas fa-flag-checkered"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="monthlyRetirementIncome"><i class="fas fa-dollar-sign"></i> Desired Monthly Income</label>
+                        <input type="number" id="monthlyRetirementIncome" min="1000" max="20000" step="100" value="5000">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="currentSavings"><i class="fas fa-piggy-bank"></i> Current Retirement Savings</label>
+                        <input type="number" id="currentSavings" min="0" max="1000000" step="1000" value="50000">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateRetirement">
+                            <i class="fas fa-calculator"></i> Calculate Plan
+                        </button>
+                        <button class="btn btn-secondary" id="resetRetirement">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-bullseye"></i> Required Retirement Savings</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="requiredSavings">1,200,000</span></div>
+                        <div class="result-note">Amount needed at retirement age</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-calendar-check"></i> Monthly Savings Needed</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="monthlySavingsNeeded">1,850</span></div>
+                        <div class="result-note">To reach your retirement goal</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-hourglass-end"></i> Years Until Retirement</div>
+                        <div class="result-value"><span id="yearsUntilRetirement">30</span></div>
+                        <div class="result-note">Time left to save</div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <div class="chart-placeholder">
+                            <i class="fas fa-chart-pie"></i>
+                            <p>Retirement Planning Chart</p>
+                            <small>Savings projection over time</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Debt Payoff Calculator Page -->
+        <section id="debt" class="page">
+            <div class="page-header">
+                <h2><i class="fas fa-credit-card"></i> Debt Payoff Calculator <span class="vibrant-badge">NEW</span></h2>
+                <p>Create a personalized debt payoff plan. Choose a strategy and watch your debt disappear faster!</p>
+            </div>
+            
+            <div class="calculator-container">
+                <div class="input-section">
+                    <div class="input-group with-icon">
+                        <label for="totalDebt"><i class="fas fa-dollar-sign"></i> Total Debt Amount</label>
+                        <input type="number" id="totalDebt" min="100" max="1000000" step="100" value="15000">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="debtInterest"><i class="fas fa-percentage"></i> Annual Interest Rate</label>
+                        <input type="number" id="debtInterest" min="0.1" max="30" step="0.1" value="18.5">
+                        <i class="fas fa-percent"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="monthlyPayment"><i class="fas fa-calendar-check"></i> Current Monthly Payment</label>
+                        <input type="number" id="monthlyPaymentDebt" min="10" max="5000" step="10" value="300">
+                        <i class="fas fa-money-check-alt"></i>
+                    </div>
+                    
+                    <div class="input-group with-icon">
+                        <label for="extraPayment"><i class="fas fa-plus-circle"></i> Additional Monthly Payment (Optional)</label>
+                        <input type="number" id="extraPayment" min="0" max="5000" step="10" value="100">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    
+                    <div class="debt-strategy">
+                        <div class="strategy-btn active" data-strategy="avalanche">
+                            <i class="fas fa-mountain"></i> Avalanche
+                        </div>
+                        <div class="strategy-btn" data-strategy="snowball">
+                            <i class="fas fa-snowflake"></i> Snowball
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn btn-primary" id="calculateDebt">
+                            <i class="fas fa-calculator"></i> Calculate Payoff Plan
+                        </button>
+                        <button class="btn btn-secondary" id="resetDebt">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-calendar-alt"></i> Time to Pay Off</div>
+                        <div class="result-value"><span id="payoffTime">5</span> years <span id="payoffMonths">8</span> months</div>
+                        <div class="result-note">With your current payment plan</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-money-bill-wave"></i> Total Interest Paid</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="debtTotalInterest">4,250</span></div>
+                        <div class="result-note">Interest paid over payoff period</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-title"><i class="fas fa-calendar-check"></i> Monthly Payment Required</div>
+                        <div class="result-value"><span class="currency-symbol">$</span><span id="requiredMonthlyPayment">400</span></div>
+                        <div class="result-note">To pay off in <span class="highlight">3 years</span></div>
+                    </div>
+                    
+                    <div class="payoff-timeline">
+                        <div class="timeline-header">
+                            <i class="fas fa-calendar-alt"></i> Payoff Timeline
+                        </div>
+                        <div class="timeline-item">
+                            <div class="year">Year 1</div>
+                            <div class="balance">$12,400 remaining</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="year">Year 2</div>
+                            <div class="balance">$9,200 remaining</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="year">Year 3</div>
+                            <div class="balance">$5,500 remaining</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="year">Year 4</div>
+                            <div class="balance">$1,200 remaining</div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="year">Year 5</div>
+                            <div class="balance">PAID OFF!</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer>
+        <div class="footer-content">
+            <p>Financial Calculator Pro &copy; <span id="currentYear">2023</span> | Your Personal Finance Assistant</p>
+            <p class="app-info">
+                <span><i class="fas fa-mobile-alt"></i> Fully Responsive</span>
+                <span><i class="fas fa-calculator"></i> 6 Financial Tools</span>
+                <span><i class="fas fa-palette"></i> Vibrant UI</span>
+                <span><i class="fas fa-bolt"></i> Instant Calculations</span>
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // Set current year in footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+        
+        // Page Navigation
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const pages = document.querySelectorAll('.page');
+        
+        navButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Get the page to show
+                const pageId = button.getAttribute('data-page');
+                
+                // Update active button
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show the selected page
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === pageId) {
+                        page.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Format currency
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(value);
+        }
+        
+        // Format number with commas
+        function formatNumber(value) {
+            return new Intl.NumberFormat('en-US').format(value);
+        }
+        
+        // Update slider values for loan calculator
+        function updateLoanSliders() {
+            const loanAmount = document.getElementById('loanAmount').value;
+            const interestRate = document.getElementById('interestRate').value;
+            const loanTerm = document.getElementById('loanTerm').value;
+            
+            document.getElementById('loanAmountSlider').value = loanAmount;
+            document.getElementById('interestRateSlider').value = interestRate;
+            document.getElementById('loanTermSlider').value = loanTerm;
+            
+            document.getElementById('loanAmountValue').textContent = formatNumber(loanAmount);
+            document.getElementById('interestRateValue').textContent = interestRate;
+            document.getElementById('loanTermValue').textContent = loanTerm;
+        }
+        
+        // Initialize loan calculator sliders
+        document.getElementById('loanAmount').addEventListener('input', updateLoanSliders);
+        document.getElementById('interestRate').addEventListener('input', updateLoanSliders);
+        document.getElementById('loanTerm').addEventListener('input', updateLoanSliders);
+        
+        document.getElementById('loanAmountSlider').addEventListener('input', function() {
+            document.getElementById('loanAmount').value = this.value;
+            updateLoanSliders();
+        });
+        
+        document.getElementById('interestRateSlider').addEventListener('input', function() {
+            document.getElementById('interestRate').value = this.value;
+            updateLoanSliders();
+        });
+        
+        document.getElementById('loanTermSlider').addEventListener('input', function() {
+            document.getElementById('loanTerm').value = this.value;
+            updateLoanSliders();
+        });
+        
+        // Calculate loan function
+        function calculateLoan() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            
+            // Monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Number of payments
+            const numberOfPayments = loanTerm * 12;
+            
+            // Calculate monthly payment using the formula: P = [r*PV] / [1 - (1+r)^-n]
+            const monthlyPayment = (loanAmount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+            
+            // Calculate total payment and interest
+            const totalPayment = monthlyPayment * numberOfPayments;
+            const totalInterest = totalPayment - loanAmount;
+            
+            // Update results
+            document.getElementById('monthlyPayment').textContent = formatCurrency(monthlyPayment);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+            document.getElementById('totalPayment').textContent = formatCurrency(totalPayment);
+            
+            // Update chart placeholder text
+            const loanChart = document.getElementById('loanChart');
+            loanChart.innerHTML = `
+                <i class="fas fa-chart-pie"></i>
+                <p>Principal: $${formatCurrency(loanAmount)}</p>
+                <p>Interest: $${formatCurrency(totalInterest)}</p>
+                <small>Total: $${formatCurrency(totalPayment)}</small>
+            `;
+        }
+        
+        // Reset loan calculator
+        function resetLoanCalculator() {
+            document.getElementById('loanAmount').value = 10000;
+            document.getElementById('interestRate').value = 5.5;
+            document.getElementById('loanTerm').value = 5;
+            updateLoanSliders();
+            calculateLoan();
+        }
+        
+        // Event listeners for loan calculator
+        document.getElementById('calculateLoan').addEventListener('click', calculateLoan);
+        document.getElementById('resetLoan').addEventListener('click', resetLoanCalculator);
+        
+        // Calculate savings function
+        function calculateSavings() {
+            const initialSavings = parseFloat(document.getElementById('initialSavings').value);
+            const monthlyDeposit = parseFloat(document.getElementById('monthlyDeposit').value);
+            const interestRate = parseFloat(document.getElementById('savingsInterest').value);
+            const years = parseFloat(document.getElementById('savingsYears').value);
+            
+            // Monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Number of months
+            const months = years * 12;
+            
+            // Calculate future value of initial savings
+            const futureValueInitial = initialSavings * Math.pow(1 + monthlyRate, months);
+            
+            // Calculate future value of monthly deposits
+            const futureValueDeposits = monthlyDeposit * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+            
+            // Total future value
+            const futureValue = futureValueInitial + futureValueDeposits;
+            
+            // Calculate total deposits
+            const totalDeposits = initialSavings + (monthlyDeposit * months);
+            
+            // Calculate interest earned
+            const interestEarned = futureValue - totalDeposits;
+            
+            // Update results
+            document.getElementById('finalBalance').textContent = formatCurrency(futureValue);
+            document.getElementById('totalDeposits').textContent = formatCurrency(totalDeposits);
+            document.getElementById('interestEarned').textContent = formatCurrency(interestEarned);
+        }
+        
+        // Reset savings calculator
+        function resetSavingsCalculator() {
+            document.getElementById('initialSavings').value = 5000;
+            document.getElementById('monthlyDeposit').value = 200;
+            document.getElementById('savingsInterest').value = 3.5;
+            document.getElementById('savingsYears').value = 10;
+            calculateSavings();
+        }
+        
+        // Event listeners for savings calculator
+        document.getElementById('calculateSavings').addEventListener('click', calculateSavings);
+        document.getElementById('resetSavings').addEventListener('click', resetSavingsCalculator);
+        
+        // Calculate mortgage function
+        function calculateMortgage() {
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPayment = parseFloat(document.getElementById('downPayment').value);
+            const interestRate = parseFloat(document.getElementById('mortgageRate').value);
+            const loanTerm = parseInt(document.getElementById('mortgageTerm').value);
+            
+            // Calculate loan amount
+            const loanAmount = homePrice - downPayment;
+            
+            // Calculate down payment percentage
+            const downPaymentPercent = (downPayment / homePrice) * 100;
+            
+            // Update down payment percentage display
+            document.getElementById('downPaymentPercent').textContent = downPaymentPercent.toFixed(0);
+            
+            // Monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Number of payments
+            const numberOfPayments = loanTerm * 12;
+            
+            // Calculate monthly payment
+            const monthlyPayment = (loanAmount * monthlyRate) / (1 - Math.pow(1 + monthlyRate, -numberOfPayments));
+            
+            // Calculate total payment and interest
+            const totalPayment = monthlyPayment * numberOfPayments;
+            const totalInterest = totalPayment - loanAmount;
+            const totalCost = homePrice + totalInterest;
+            
+            // Update results
+            document.getElementById('mortgagePayment').textContent = formatCurrency(monthlyPayment);
+            document.getElementById('mortgageInterest').textContent = formatCurrency(totalInterest);
+            document.getElementById('totalMortgageCost').textContent = formatCurrency(totalCost);
+        }
+        
+        // Update down payment slider
+        function updateDownPaymentSlider() {
+            const downPayment = document.getElementById('downPayment').value;
+            const homePrice = document.getElementById('homePrice').value;
+            
+            document.getElementById('downPaymentSlider').value = downPayment;
+            document.getElementById('downPaymentValue').textContent = formatNumber(downPayment);
+            
+            const percent = (downPayment / homePrice) * 100;
+            document.getElementById('downPaymentPercent').textContent = percent.toFixed(0);
+        }
+        
+        // Reset mortgage calculator
+        function resetMortgageCalculator() {
+            document.getElementById('homePrice').value = 300000;
+            document.getElementById('downPayment').value = 60000;
+            document.getElementById('mortgageRate').value = 4.5;
+            document.getElementById('mortgageTerm').value = 30;
+            updateDownPaymentSlider();
+            calculateMortgage();
+        }
+        
+        // Event listeners for mortgage calculator
+        document.getElementById('calculateMortgage').addEventListener('click', calculateMortgage);
+        document.getElementById('resetMortgage').addEventListener('click', resetMortgageCalculator);
+        document.getElementById('downPayment').addEventListener('input', updateDownPaymentSlider);
+        document.getElementById('downPaymentSlider').addEventListener('input', function() {
+            document.getElementById('downPayment').value = this.value;
+            updateDownPaymentSlider();
+        });
+        
+        // Calculate investment function
+        function calculateInvestment() {
+            const initialInvestment = parseFloat(document.getElementById('initialInvestment').value);
+            const monthlyContribution = parseFloat(document.getElementById('monthlyInvestment').value);
+            const interestRate = parseFloat(document.getElementById('investmentRate').value);
+            const years = parseFloat(document.getElementById('investmentYears').value);
+            
+            // Monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Number of months
+            const months = years * 12;
+            
+            // Calculate future value of initial investment
+            const futureValueInitial = initialInvestment * Math.pow(1 + monthlyRate, months);
+            
+            // Calculate future value of monthly contributions
+            const futureValueContributions = monthlyContribution * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+            
+            // Total future value
+            const futureValue = futureValueInitial + futureValueContributions;
+            
+            // Calculate total contributions
+            const totalContributions = initialInvestment + (monthlyContribution * months);
+            
+            // Calculate interest earned
+            const interestEarned = futureValue - totalContributions;
+            
+            // Update results
+            document.getElementById('futureValue').textContent = formatCurrency(futureValue);
+            document.getElementById('totalContributions').textContent = formatCurrency(totalContributions);
+            document.getElementById('totalInvestmentInterest').textContent = formatCurrency(interestEarned);
+        }
+        
+        // Reset investment calculator
+        function resetInvestmentCalculator() {
+            document.getElementById('initialInvestment').value = 10000;
+            document.getElementById('monthlyInvestment').value = 500;
+            document.getElementById('investmentRate').value = 8;
+            document.getElementById('investmentYears').value = 20;
+            calculateInvestment();
+        }
+        
+        // Event listeners for investment calculator
+        document.getElementById('calculateInvestment').addEventListener('click', calculateInvestment);
+        document.getElementById('resetInvestment').addEventListener('click', resetInvestmentCalculator);
+        
+        // Calculate retirement function
+        function calculateRetirement() {
+            const currentAge = parseInt(document.getElementById('currentAge').value);
+            const retirementAge = parseInt(document.getElementById('retirementAge').value);
+            const monthlyIncome = parseFloat(document.getElementById('monthlyRetirementIncome').value);
+            const currentSavings = parseFloat(document.getElementById('currentSavings').value);
+            
+            // Calculate years until retirement
+            const yearsUntilRetirement = retirementAge - currentAge;
+            
+            // Calculate required savings (assuming 4% withdrawal rate)
+            const requiredSavings = (monthlyIncome * 12) / 0.04;
+            
+            // Calculate how much to save monthly (assuming 7% annual return)
+            const annualReturn = 7; // 7% annual return
+            const monthlyRate = annualReturn / 100 / 12;
+            const months = yearsUntilRetirement * 12;
+            
+            // Calculate future value of current savings
+            const futureValueCurrent = currentSavings * Math.pow(1 + monthlyRate, months);
+            
+            // Calculate how much more is needed
+            const additionalNeeded = requiredSavings - futureValueCurrent;
+            
+            // Calculate monthly savings needed
+            let monthlySavingsNeeded = 0;
+            if (additionalNeeded > 0) {
+                monthlySavingsNeeded = additionalNeeded * monthlyRate / (Math.pow(1 + monthlyRate, months) - 1);
+            }
+            
+            // Update results
+            document.getElementById('requiredSavings').textContent = formatCurrency(requiredSavings);
+            document.getElementById('monthlySavingsNeeded').textContent = formatCurrency(monthlySavingsNeeded);
+            document.getElementById('yearsUntilRetirement').textContent = yearsUntilRetirement;
+        }
+        
+        // Reset retirement calculator
+        function resetRetirementCalculator() {
+            document.getElementById('currentAge').value = 35;
+            document.getElementById('retirementAge').value = 65;
+            document.getElementById('monthlyRetirementIncome').value = 5000;
+            document.getElementById('currentSavings').value = 50000;
+            calculateRetirement();
+        }
+        
+        // Event listeners for retirement calculator
+        document.getElementById('calculateRetirement').addEventListener('click', calculateRetirement);
+        document.getElementById('resetRetirement').addEventListener('click', resetRetirementCalculator);
+        
+        // Debt Payoff Calculator
+        const strategyButtons = document.querySelectorAll('.strategy-btn');
+        
+        strategyButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                strategyButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                calculateDebtPayoff();
+            });
+        });
+        
+        function calculateDebtPayoff() {
+            const totalDebt = parseFloat(document.getElementById('totalDebt').value);
+            const interestRate = parseFloat(document.getElementById('debtInterest').value);
+            const monthlyPayment = parseFloat(document.getElementById('monthlyPaymentDebt').value);
+            const extraPayment = parseFloat(document.getElementById('extraPayment').value) || 0;
+            
+            // Strategy
+            const strategy = document.querySelector('.strategy-btn.active').getAttribute('data-strategy');
+            
+            // Monthly interest rate
+            const monthlyRate = interestRate / 100 / 12;
+            
+            // Total monthly payment
+            const totalMonthlyPayment = monthlyPayment + extraPayment;
+            
+            // Calculate months to pay off using debt payoff formula
+            let monthsToPayOff;
+            if (monthlyRate > 0) {
+                monthsToPayOff = Math.log(totalMonthlyPayment / (totalMonthlyPayment - totalDebt * monthlyRate)) / Math.log(1 + monthlyRate);
+            } else {
+                monthsToPayOff = totalDebt / totalMonthlyPayment;
+            }
+            
+            monthsToPayOff = Math.ceil(monthsToPayOff);
+            
+            // Calculate total interest paid
+            const totalInterest = (totalMonthlyPayment * monthsToPayOff) - totalDebt;
+            
+            // Calculate years and months
+            const years = Math.floor(monthsToPayOff / 12);
+            const months = monthsToPayOff % 12;
+            
+            // Calculate payment needed to pay off in 3 years (36 months)
+            let paymentFor3Years = 0;
+            if (monthlyRate > 0) {
+                paymentFor3Years = (totalDebt * monthlyRate * Math.pow(1 + monthlyRate, 36)) / (Math.pow(1 + monthlyRate, 36) - 1);
+            } else {
+                paymentFor3Years = totalDebt / 36;
+            }
+            
+            // Update results
+            document.getElementById('payoffTime').textContent = years;
+            document.getElementById('payoffMonths').textContent = months;
+            document.getElementById('debtTotalInterest').textContent = formatCurrency(totalInterest);
+            document.getElementById('requiredMonthlyPayment').textContent = formatCurrency(paymentFor3Years);
+            
+            // Update strategy info
+            const strategyInfo = document.querySelector('.result-note .highlight');
+            if (strategyInfo) {
+                strategyInfo.textContent = strategy === 'avalanche' ? 'avalanche method' : 'snowball method';
+            }
+            
+            // Update timeline based on strategy
+            updateDebtTimeline(totalDebt, totalMonthlyPayment, monthlyRate, strategy);
+        }
+        
+        function updateDebtTimeline(totalDebt, monthlyPayment, monthlyRate, strategy) {
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            let remainingDebt = totalDebt;
+            
+            timelineItems.forEach((item, index) => {
+                const year = index + 1;
+                let balance = 0;
+                
+                // Calculate balance after each year
+                for (let month = 1; month <= 12; month++) {
+                    const interest = remainingDebt * monthlyRate;
+                    const principal = monthlyPayment - interest;
+                    remainingDebt -= principal;
+                    
+                    if (remainingDebt <= 0) {
+                        remainingDebt = 0;
+                        break;
+                    }
+                }
+                
+                balance = remainingDebt;
+                
+                // Update timeline
+                const yearElement = item.querySelector('.year');
+                const balanceElement = item.querySelector('.balance');
+                
+                if (balance > 0) {
+                    yearElement.textContent = `Year ${year}`;
+                    balanceElement.textContent = `$${formatCurrency(balance)} remaining`;
+                    balanceElement.style.color = '#2c3e50';
+                } else {
+                    yearElement.textContent = `Year ${year}`;
+                    balanceElement.textContent = 'PAID OFF!';
+                    balanceElement.style.color = '#27ae60';
+                    balanceElement.style.fontWeight = '700';
+                }
+            });
+        }
+        
+        // Reset debt calculator
+        function resetDebtCalculator() {
+            document.getElementById('totalDebt').value = 15000;
+            document.getElementById('debtInterest').value = 18.5;
+            document.getElementById('monthlyPaymentDebt').value = 300;
+            document.getElementById('extraPayment').value = 100;
+            
+            strategyButtons.forEach(btn => btn.classList.remove('active'));
+            strategyButtons[0].classList.add('active');
+            
+            calculateDebtPayoff();
+        }
+        
+        // Event listeners for debt calculator
+        document.getElementById('calculateDebt').addEventListener('click', calculateDebtPayoff);
+        document.getElementById('resetDebt').addEventListener('click', resetDebtCalculator);
+        
+        // Initialize all calculators
+        window.addEventListener('DOMContentLoaded', () => {
+            // Calculate initial values for all calculators
+            calculateLoan();
+            calculateSavings();
+            calculateMortgage();
+            calculateInvestment();
+            calculateRetirement();
+            calculateDebtPayoff();
+            
+            // Update sliders
+            updateLoanSliders();
+            updateDownPaymentSlider();
+            
+            // Add subtle animation to cards on page load
+            setTimeout(() => {
+                const cards = document.querySelectorAll('.result-card, .input-section, .results-section');
+                cards.forEach((card, index) => {
+                    setTimeout(() => {
+                        card.style.transform = 'translateY(0)';
+                        card.style.opacity = '1';
+                    }, index * 50);
+                });
+            }, 300);
+        });
+        
+        // Add hover effects to navigation buttons
+        navButtons.forEach(button => {
+            button.addEventListener('mouseenter', function() {
+                if (!this.classList.contains('active')) {
+                    this.style.transform = 'translateY(-2px)';
+                }
+            });
+            
+            button.addEventListener('mouseleave', function() {
+                if (!this.classList.contains('active')) {
+                    this.style.transform = 'translateY(0)';
+                }
+            });
+        });
+        
+        // Add input validation with visual feedback
+        const numberInputs = document.querySelectorAll('input[type="number"]');
+        numberInputs.forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < this.min) this.value = this.min;
+                if (this.value > this.max) this.value = this.max;
+                
+                // Add visual feedback
+                this.style.borderColor = '#6a11cb';
+                this.style.boxShadow = '0 0 0 4px rgba(106, 17, 203, 0.1)';
+                
+                setTimeout(() => {
+                    this.style.borderColor = '#e1e5eb';
+                    this.style.boxShadow = 'none';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>
